@@ -150,7 +150,16 @@ fn adp_color_luz_bloque(p: AdpPunto, o: OpcLuz) -> vec3<f32> {
     return mix(o.bloque_color, tinte.rgb, min(tinte.a, 1.0));
 }
 
-fn adp_material_salida(color: vec3<f32>, alfa: f32, p: AdpPunto) -> Surface {
+// Cobertura bajo `coverage = "pack"`: la misma que el recorte del motor. Porqué: docs/efectos/luz-de-superficie.md §«Cobertura (F-103)»
+fn adp_material_cobertura(p: AdpPunto) -> f32 {
+    if p.translucido {
+        return select(0.0, 1.0, p.alfa >= OPC_TRANSL_COBERTURA_MIN);
+    }
+    return p.alfa;
+}
+
+fn adp_material_salida(color: vec3<f32>, p: AdpPunto) -> Surface {
+    let alfa = adp_material_cobertura(p);
     if opc_depuracion().vista == OPC_VISTA_RELIEVE {
         let dbg = vec3<f32>(
             clamp(p.desplazado, 0.0, 1.0),

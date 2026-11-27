@@ -59,6 +59,32 @@ ESCENAS = {
     )),
 }
 
+# Bancal flotante a y 140 con lo que recorta el alfa (F-103): hierba, flores, hierba alta, raíles, barrotes,
+# telarañas, paneles, cristal, hojas y un estanque. Para capturas por pares, no para medir.
+_BANCAL = (
+    "fill 596 140 600 616 140 617 grass_block",
+    "fill 597 141 612 605 141 617 stone",
+    "fill 598 141 613 604 141 616 water",
+    "fill 598 141 602 614 141 602 short_grass",
+    "setblock 599 141 602 poppy", "setblock 601 141 602 dandelion", "setblock 603 141 602 cornflower",
+    "setblock 605 141 602 fern", "setblock 607 141 602 oxeye_daisy", "setblock 609 141 602 allium",
+    "fill 598 141 604 614 141 604 tall_grass[half=lower]",
+    "fill 598 142 604 614 142 604 tall_grass[half=upper]",
+    "fill 598 141 606 606 141 606 rail",
+    "fill 608 141 606 614 143 606 iron_bars",
+    "fill 598 141 608 604 142 608 cobweb",
+    "fill 606 141 608 614 143 608 glass_pane",
+    "fill 598 141 610 604 144 610 glass",
+    "fill 606 141 612 614 144 614 oak_leaves[persistent=true]",
+)
+
+ESCENAS.update({
+    "bancal": Escena("bancal", (606.5, 143.5, 597.5), (0, 25), preparar=_BANCAL),
+    "bancal-lejos": Escena("bancal-lejos", (606.5, 150.5, 580.5), (0, 25), preparar=_BANCAL),
+    # El bosque desde lo alto: hojas de lejos (y el terreno lejano).
+    "bosque-alto": Escena("bosque-alto", (170.5, 130, 120.5), (0, 20)),
+})
+
 
 def elegir(nombres: list[str]) -> list[Escena]:
     desconocidas = [n for n in nombres if n not in ESCENAS]

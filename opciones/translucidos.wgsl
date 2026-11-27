@@ -6,3 +6,4 @@ const OPC_TRANSL_TINTE_MIN: f32 = 0.1;          // opacidad por debajo de la cua
 // Fuerza de la refracción (0..100, como la del agua; la dispersión es la del agua, 50) (§Refracción)
 const OPC_TRANSL_REFRACCION: f32 = 50.0;
 const OPC_TRANSL_F0: f32 = 0.02;                // reflectancia a incidencia normal sin datos de material (§Reflejos)
+const OPC_TRANSL_COBERTURA_MIN: f32 = 0.01;     // alfa de textura bajo el que el motor recorta un translúcido (luz-de-superficie.md §Cobertura)

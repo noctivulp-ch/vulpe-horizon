@@ -32,7 +32,9 @@ rayos por hardware (`[ray_tracing]`, `trace_layers` y `trace_any_layers`, `shade
 
 Bajo `[material] coverage = "engine"` (`shaders-reference-0.2.md:103-111`), Horizon recorta los texeles con
 `albedo.a < 0,5` en *cutout* y `< 0,01` en translúcidos; activar `coverage = "pack"` es global a todo el terreno y
-añade +1,9 ms en bosque. También se probó sustituir `minecraft:block/glass` desde el mod nativo:
+añadía +1,9 ms en bosque (medida de F-84, 2026-11-19; **con la versión dd67b76 y el pack de F-103 es al revés: ahorra
+~1 ms**, ver `docs/rendimiento.md` §F-103, y el pack lo usa con el cuerpo del cristal transparente recortado igual que el
+motor). También se probó sustituir `minecraft:block/glass` desde el mod nativo:
 
 - La valla de recursos de Horizon prohíbe `assets/minecraft/textures/` en mods (`content-mods.md:802-806, 839`).
 - En `assets/minecraft/atlases/blocks.json` (`content-mods.md:805-806`), `"type": "minecraft:filter"` es rechazado

@@ -4,7 +4,7 @@ fn material(input: MaterialInput) -> Surface {
     let o = opc_luz();
     var p = adp_material_punto(input, o);
     if opc_quitar(512u) {
-        return adp_material_salida(p.albedo * 0.2, 1.0, p);
+        return adp_material_salida(p.albedo * 0.2, p);
     }
     // Bits de medida 512 y 1024 (docs/rendimiento.md): con 0 no cuestan nada.
     var luces = AdpLuces(false, frame.light_direction, vec3<f32>(3.0), vec3<f32>(0.2, 0.25, 0.35), vec3<f32>(0.1));
@@ -127,9 +127,9 @@ fn material(input: MaterialInput) -> Surface {
     if !p.translucido {
         let total = col_luminancia(directa + indirecta) + 1e-6;
         set_surface(n, select(sup_empaquetar_suavidad(m.suavidad, col_lineal_a_srgb(albedo)), -sup_empaquetar_suavidad(m.suavidad, mena.mineral), mena.fuente), sup_empaquetar_dato(m.f0.g, col_luminancia(indirecta) / total, p.luz_cielo));
-        return adp_material_salida(color, p.alfa, p);
+        return adp_material_salida(color, p);
     }
-    return adp_material_salida(translucido(p, n, m, luces, color), 1.0, p);
+    return adp_material_salida(translucido(p, n, m, luces, color), p);
 }
 
 // Translúcidos que no son agua (22): lo de detrás refractado y teñido por el color normalizado, la superficie encima
@@ -163,7 +163,7 @@ fn agua(input: MaterialInput, p: AdpPunto, luces: AdpLuces) -> Surface {
     let dist = length(p.posicion);
     let n = agu_normal(p.mundo, p.normal_cara, dist, oa.olas, ruido2d, ruido2d_sampler);
     if opc_depuracion().vista == OPC_VISTA_FORMA_AGUA {
-        return adp_material_salida(clamp(vec3<f32>(0.5 + 4.0 * n.x, 0.5, 0.5 + 4.0 * n.z), vec3<f32>(0.0), vec3<f32>(1.0)), 1.0, p);
+        return adp_material_salida(clamp(vec3<f32>(0.5 + 4.0 * n.x, 0.5, 0.5 + 4.0 * n.z), vec3<f32>(0.0), vec3<f32>(1.0)), p);
     }
     let v = p.vista;
     let cos_v = max(dot(n, v), 0.0);
@@ -178,7 +178,7 @@ fn agua(input: MaterialInput, p: AdpPunto, luces: AdpLuces) -> Surface {
         // Desde abajo: fuera del cono de Snell, reflexión total (agua profunda); dentro, lo de arriba.
         let f = agu_fresnel_dentro(cos_v, OPC_AGUA_F0);
         let hondo = medio.color_disperso * ambiente * 0.3;
-        return adp_material_salida(mix(refr.color, hondo, f), 1.0, p);
+        return adp_material_salida(mix(refr.color, hondo, f), p);
     }
     let r = reflect(-v, n);
     let f = agu_fresnel(cos_v, OPC_AGUA_F0);
@@ -189,7 +189,7 @@ fn agua(input: MaterialInput, p: AdpPunto, luces: AdpLuces) -> Surface {
     if OPC_AGUA_TEXTURA {
         color = mix(color, p.albedo * ambiente, 0.3);
     }
-    return adp_material_salida(color, 1.0, p);
+    return adp_material_salida(color, p);
 }
 
 // Punto de entrada de la etapa de desplazamiento (subsistema 18).

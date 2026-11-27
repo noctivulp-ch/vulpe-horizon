@@ -359,3 +359,38 @@ Bosque sin cristales (170,5 90 166,5, de día, despejado), `horizon-ctl bench 20
 No empeora: en el bosque el resumen de `cristal_sim` corta el DDA y el aislamiento antes de leer la caché, y `[material]`
 pierde las expresiones de F-100 (11 300 → 11 273). Con cristales cerca, el DDA añade de 1 a 4 rayos cortos por píxel de
 cristal (luz de bloque) y el aislamiento hasta 6 lecturas de la caché por píxel sin superficie; no se midió frente al muro.
+
+## 2026-11-27 (F-103): `[material] coverage = "pack"`
+
+El gestor midió (`../trabajo/horizon-medidas/corridas/2026-11-27-1232-cobertura-con-rayos`, versión dd67b76) que añadir
+`coverage = "pack"` a `[material]` con `[ray_tracing]` ahorra GPU en las cuatro escenas (bosque 19,36 → 18,39 ms,
+cristal 25,79 → 23,73, cueva 21,90 → 21,06, lluvia 21,68 → 20,71). Al revés que en F-84 (2026-11-19, +1,9 ms en el
+bosque con aquella versión de Horizon y aquel pack). No se averiguó en el motor de dónde sale el ahorro.
+
+**Corrección del alfa.** Su variante (`packs/base-cov`) devolvía alfa 1 en todo lo translúcido, así que el cuerpo del
+cristal transparente (alfa < 0,01, que el motor recorta) se pintaba con la refracción de `translucido()`: se ve en sus
+capturas `cristal-base` / `cristal-base-cov`. F-103 devuelve la misma cobertura que el motor
+(`docs/efectos/luz-de-superficie.md` §«Cobertura (F-103)»).
+
+**Imagen** (`../trabajo/horizon-medidas/corridas/2026-11-27-1248-f103-capturas2/capturas/`, pares `<escena>-antes` y
+`<escena>-f103`, con `-dif` la diferencia ×8; tomados con `medir.py` tras `--calentamiento 10` y el desglose, para que la
+exposición automática, que se reinicia al recargar el pack, haya llegado): escenas nuevas `bancal` (bancal flotante con
+hierba, hierba alta, flores, raíles, barrotes, telarañas, paneles, cristal, hojas y un estanque), `bancal-lejos`,
+`bosque-alto` (hojas de lejos) y `cristal`. Siluetas idénticas; lo único que cambia entre capturas es lo que se mueve
+con el tiempo (vegetación que ondula, nubes, capas animadas del cristal). Brillo medio igual a 0,5/255. Sin probar: hojas
+con `cutoutLeaves:false` (ver el límite en el documento de la luz de superficie).
+
+**Medida** (`../trabajo/horizon-medidas/corridas/2026-11-27-1254-f103`, cliente de `vulpe-pruebas`, 6 × 5 s por variante,
+`antes` = `f4fddaa` montado, `f103` = este commit):
+
+| escena | antes | F-103 | B − A | IC 95 % |
+|---|---|---|---|---|
+| bosque | 20,04 (0,04) | 19,27 (0,02) | −0,77 | −0,82 … −0,72 |
+| cristal | 25,83 (0,05) | 24,65 (0,04) | −1,18 | −1,23 … −1,11 |
+| cueva | 21,93 (0,01) | 21,14 (0,05) | −0,79 | −0,83 … −0,77 |
+| lluvia | 21,63 (0,17) | 20,86 (0,17) | −0,76 | −1,04 … −0,64 |
+
+En el cristal ahorra menos que la variante del gestor (−1,18 frente a −2,07); la diferencia entre las dos es solo el
+recorte del cuerpo del cristal, pero no se averiguó por qué pesa así. El bosque de
+`antes` sale 0,7 ms por encima del `base` del gestor: entre corridas la misma variante se mueve (ver
+`rendimiento-como-medir.md` §Validación); la comparación vale dentro de la corrida.

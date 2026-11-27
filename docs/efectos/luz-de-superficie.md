@@ -34,6 +34,26 @@ ambiente se le quita a la difusa (`1 − F`). Se escribe codificado (ADR 0004), 
 - **Albedo** = sRGB → lineal de `albedo × tinte`.
 - **Sin paquete PBR:** suavidad 0,15, F0 0,04 (dieléctrico), sin emisión ni SSS del mapa.
 
+### Cobertura (F-103)
+
+Desde F-103 el manifiesto pone `[material] coverage = "pack"`: el recorte lo decide el alfa que devuelve `material`
+(por debajo de 0,5 en sólido y recortado, de 0,01 en translúcido; `shaders-reference-0.2.md` §«`[material]
+coverage`»). Se hace solo por rendimiento (medida en `docs/rendimiento.md` §F-103); la imagen tiene que quedar igual
+que con el recorte del motor, así que `adp_material_cobertura` devuelve lo mismo que el motor habría leído:
+
+- **Sólido y recortado** (hojas, hierba, flores, raíles, barrotes, telarañas, cristal en la pasada sólida): el alfa de
+  la textura, `input.albedo.a`, sin tocar. El motor corta ahí por debajo de 0,5 con el mismo valor.
+- **Translúcido** (agua, cristal tintado, hielo, slime, miel, y el cristal transparente y sus paneles, que Horizon dibuja
+  en la pasada translúcida): el color ya lleva dentro lo de detrás (sale opaco, alfa 1), pero donde la textura tiene
+  alfa < 0,01 (`OPC_TRANSL_COBERTURA_MIN`) devuelve 0, que el motor recorta. Sin eso, el cuerpo del cristal
+  transparente, que el motor recorta, se pintaría con la refracción y el reflejo de `translucido()`.
+- La salida de medida `OPC_DEPURACION_QUITAR = 512u` usa la misma cobertura (antes devolvía 1 y, con `"pack"`, habría
+  rellenado los huecos de las hojas).
+
+Límite conocido: con `"engine"` el motor no recorta «las hojas que Horizon dibuja opacas» (las hojas con la opción de
+vanilla de hojas recortadas apagada, `cutoutLeaves:false`). `MaterialInput` no dice si una hoja va opaca, así que con
+`"pack"` esas hojas se recortan igual. Con los ajustes del dueño (`cutoutLeaves:true`) no cambia nada.
+
 ### Escala
 
 Una superficie blanca de Lambert al sol de mediodía vale 1 (la tabla da irradiancia π): directa =
