@@ -10,6 +10,8 @@
   `efectos/aislamiento-de-color.md` (13), `efectos/rayos-del-fractal.md` (14),
   `efectos/vegetacion-ondulante.md` (15, desactivado) , `efectos/lluvia-y-nieve.md` (16) y
   `efectos/otras-dimensiones.md` (17).
+- `rendimiento.md`: medidas y decisiones de coste; `rendimiento-como-medir.md`: la herramienta de medida
+  (`tools/rendimiento/medir.py`), su método y dónde se pierde el tiempo de GPU que no sale en las pasadas.
 - `observaciones-del-gestor.md`: lo que llega del gestor fuera de la especificación.
 
 - [Metodología](metodologia.md): cómo se trabaja (sala limpia, pruebas, criterios) y dónde se quedó.

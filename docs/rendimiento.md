@@ -5,6 +5,9 @@ Medidas y decisiones de coste del pack. Lo que el gestor tiene que mirar está t
 
 ## Cómo se mide
 
+**Desde 2026-11-27: `tools/rendimiento/medir.py`, ver [rendimiento-como-medir.md](rendimiento-como-medir.md).** Lo de
+abajo es el método antiguo, el de las medidas de esta página hasta esa fecha.
+
 - `pruebas/escenas/rendimiento.ctl` abre el mundo; `tools/rendimiento/bench3.sh ETIQUETA` mide 10 s
   (`horizon-ctl bench 10`) en tres vistas fijas: Overworld (170,5, 90, 166,5), Nether (yermo, (0,5, 100, 0,5)) y End
   (hacia el vórtice desde (0,5, 90, 120,5)).
